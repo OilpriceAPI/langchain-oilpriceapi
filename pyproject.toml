@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-oilpriceapi"
+version = "0.2.0"
+description = "LangChain integration for OilPriceAPI with Ed25519 zero-hallucination cryptographic provenance, batch quotes, fuel surcharge receipts, and 402 credit-pack recovery."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "OilPriceAPI", email = "support@oilpriceapi.com" }]
+keywords = [
+    "langchain",
+    "oil",
+    "energy",
+    "commodity",
+    "prices",
+    "futures",
+    "fuel-surcharge",
+    "ed25519",
+    "provenance",
+    "agent",
+    "tools",
+    "toolkit",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "langchain-core>=0.3",
+    "httpx>=0.24.0",
+    "cryptography>=42.0.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7.0",
+]
+
+[project.urls]
+Homepage = "https://www.oilpriceapi.com"
+Documentation = "https://docs.oilpriceapi.com"
+Repository = "https://github.com/OilpriceAPI/langchain-oilpriceapi"
+Issues = "https://github.com/OilpriceAPI/langchain-oilpriceapi/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_oilpriceapi"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
