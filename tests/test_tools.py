@@ -432,3 +432,23 @@ def test_401_429_and_network_errors(
     monkeypatch.setattr(httpx, "get", boom)
     with pytest.raises(OilPriceAPIError, match="connection failed"):
         tool.invoke({})
+
+
+@pytest.mark.parametrize("tool", [FuturesTool, FuturesCurveTool])
+@pytest.mark.parametrize(
+    "contract,slug",
+    [
+        ("nbp-gas", "nbp-gas"),
+        ("NBP", "nbp-gas"),
+        ("irish-power", "irish-power"),
+        ("isem", "irish-power"),
+    ],
+)
+def test_settlement_curves_use_the_base_route(
+    monkeypatch: pytest.MonkeyPatch, client: OilPriceAPIClient, tool, contract, slug
+) -> None:
+    body = {"unit": "pence per therm", "contracts": [{"contract": "2027-01", "settlement": 163.2}]}
+    capture: dict = {}
+    _patch_get(monkeypatch, capture, _FakeResponse(200, body))
+    assert tool(client=client).invoke({"contract": contract}) == body
+    assert capture["url"].endswith(f"/v1/futures/{slug}")

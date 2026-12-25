@@ -34,9 +34,11 @@ export OILPRICEAPI_KEY=your_key_here
 | `OilPriceVerifySignatureTool` | `oilprice_verify_signature` | Offline / JWKS Ed25519 cryptographic receipt verification |
 | `OilPriceHistoricalTool` | `oilprice_historical_prices` | `GET /v1/prices/{period}` (with point-in-time `as_of`) or `/v1/prices/historical` |
 | `ListCommoditiesTool` | `oilprice_list_commodities` | `GET /v1/commodities` |
-| `FuturesTool` | `oilprice_futures` | `GET /v1/futures/{ice-brent\|ice-wti\|ice-gasoil}` |
+| `FuturesTool` | `oilprice_futures` | `GET /v1/futures/{ice-brent\|ice-wti\|ice-gasoil\|nbp-gas\|irish-power}` |
 | `FuturesCurveTool` | `oilprice_futures_curve` | `GET /v1/futures/{...}/curve` |
 | `MarketOverviewTool` | `oilprice_market_overview` | `GET /v1/prices/all` |
+
+`nbp-gas` is UK NBP gas in pence per therm; its quarters, seasons and years are averages derived from the months. `irish-power` is Irish SEM baseload power in EUR per MWh; it is thinly traded, so a settlement may be an exchange estimate. Both tools return the daily settlement curve for them.
 
 > `OilPriceLatestPriceTool` is preserved as an alias for `OilPriceLatestTool`.
 

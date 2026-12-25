@@ -12,7 +12,7 @@ Headline tools:
 Additional market tools:
     OilPriceHistoricalTool      -> GET  /v1/prices/{period} (with as_of) or /v1/prices/historical
     ListCommoditiesTool         -> GET  /v1/commodities
-    FuturesTool                 -> GET  /v1/futures/{ice-brent|ice-wti|ice-gasoil}
+    FuturesTool                 -> GET  /v1/futures/{ice-brent|ice-wti|ice-gasoil|nbp-gas|irish-power}
     FuturesCurveTool            -> GET  /v1/futures/{...}/curve
     MarketOverviewTool          -> GET  /v1/prices/all
 """
@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field, PrivateAttr
 
 from langchain_oilpriceapi.client import (
     DEFAULT_BASE_URL,
+    SETTLEMENT_CURVES,
     OilPriceAPIClient,
     OilPriceAPIError,
 )
@@ -433,7 +434,8 @@ class FuturesInput(BaseModel):
         "ice-brent",
         description=(
             "Futures contract: ice-brent (or brent), ice-wti (or wti), or "
-            "ice-gasoil (or gasoil). Defaults to ice-brent."
+            "ice-gasoil (or gasoil), nbp-gas (or nbp), irish-power (or isem). "
+            "Defaults to ice-brent."
         ),
     )
 
@@ -442,7 +444,9 @@ class FuturesTool(_BaseOilPriceTool):
     name: str = "oilprice_futures"
     description: str = (
         "Get the latest front-month futures quote for an ICE energy contract. "
-        "Valid contracts: ice-brent, ice-wti, ice-gasoil."
+        "Valid contracts: ice-brent, ice-wti, ice-gasoil. nbp-gas (UK NBP gas, "
+        "pence per therm) and irish-power (Irish SEM baseload power, EUR per "
+        "MWh) return the full daily settlement curve instead."
     )
     args_schema: Type[BaseModel] = FuturesInput
 
@@ -456,13 +460,19 @@ class FuturesCurveTool(_BaseOilPriceTool):
     name: str = "oilprice_futures_curve"
     description: str = (
         "Get the full forward futures curve (term structure) for an ICE energy "
-        "contract (contango/backwardation). Valid contracts: ice-brent, ice-wti, ice-gasoil."
+        "contract (contango/backwardation). Valid contracts: ice-brent, ice-wti, "
+        "ice-gasoil. Also nbp-gas (UK NBP gas, pence per therm) and irish-power "
+        "(Irish SEM baseload power, EUR per MWh), which return daily settlements. "
+        "Quarters, seasons and years of nbp-gas are averages derived "
+        "from the months. Irish power is thinly traded, so a settlement may be "
+        "an exchange estimate."
     )
     args_schema: Type[BaseModel] = FuturesInput
 
     def _run(self, contract: str = "ice-brent") -> Dict[str, Any]:
         slug = self.client.resolve_contract(contract)
-        payload = self.client.get(f"/v1/futures/{slug}/curve")
+        suffix = "" if slug in SETTLEMENT_CURVES else "/curve"
+        payload = self.client.get(f"/v1/futures/{slug}{suffix}")
         return self.client.unwrap(payload)
 
 

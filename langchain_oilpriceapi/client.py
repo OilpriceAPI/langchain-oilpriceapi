@@ -28,7 +28,7 @@ CREDIT_PACK_URL = "https://www.oilpriceapi.com/pricing#credits"
 CREDIT_PACK_ENDPOINT = "POST /billing/credit_purchases"
 CREDIT_PACK_PRICE_USD = 9
 
-# Map the three liquid futures contracts the API exposes to their URL slugs,
+# Map the supported futures contracts to their URL slugs,
 # accepting a few common aliases so the LLM does not have to be exact.
 FUTURES_CONTRACTS = {
     "ice-brent": "ice-brent",
@@ -37,7 +37,15 @@ FUTURES_CONTRACTS = {
     "wti": "ice-wti",
     "ice-gasoil": "ice-gasoil",
     "gasoil": "ice-gasoil",
+    "nbp-gas": "nbp-gas",
+    "nbp": "nbp-gas",
+    "irish-power": "irish-power",
+    "isem": "irish-power",
 }
+
+# Daily settlement curves: the base route returns the whole curve, and there is
+# no /curve route.
+SETTLEMENT_CURVES = {"nbp-gas", "irish-power"}
 
 
 class OilPriceAPIError(RuntimeError):
